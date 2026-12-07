@@ -3,6 +3,7 @@ import json
 import os
 import re
 import secrets
+from datetime import datetime
 
 # Файл користувачів лежить поруч зі скриптом, незалежно від того, звідки запущено програму
 USERS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "users.json")
@@ -428,6 +429,11 @@ while current_user is not None:
     print("0. Вихід")
 
     main_choice = input("Ваш вибір: ")
+    #перевірка на правильність введеного значення
+
+    if int(main_choice) > 6 or int(main_choice) < 0:
+        print ("Введено не коректне значення")
+        continue
 
     if main_choice.isdigit():
         main_choice = int(main_choice)
@@ -444,6 +450,78 @@ while current_user is not None:
             print("4. Видалити подію")
             print("5. Автоскладання розкладу на тиждень")
             print("0. Назад")
+
+            number_menu1 = input("Введіть бажаний номер меню: ")
+            #перевірка на правильність введеного значення
+            if int(number_menu1) > 5 or int (number_menu1) < 0:
+                print("Введено не коректне значення")
+                continue
+
+            if number_menu1.isdecimal():
+                number_menu1 = int(number_menu1)
+            else:
+                print("Введіть ціле число!")
+                continue
+
+            match number_menu1:
+                case 3:
+                    print ("\n","="*10,"Додавання новога завдання чи події","="*10)
+                    task_event = input("Щоб додати ПОДІЮ введіть - 1/ Щоб додати ЗАВДАННЯ введіть - 2: ")
+                    # перевірка на правильність введення значення
+                    if int(task_event) > 2 or int(task_event) < 0 :
+                        print("Введено не коректне значення")
+                        continue
+                    if task_event.isdecimal():
+                        task_event = int(task_event)
+                    else:
+                        print("Введіть ціле число!")
+                        continue
+
+                    match task_event:
+                        #Створення події
+                        case 1:
+                            print ("\n","="*10,"СТВОРЕННЯ ПОДІЇ","="*10)
+                            
+                            name_event = input("Назва: ")
+                            description_event = input("Опис: ")
+                            data_event = input("Введіть дату (ДД.ММ.РРРР): ")
+
+                            #перевірка на коректність дати 
+                            try:
+                                data_event = datetime.strptime(
+                                    data_event, "%d.%m.%Y"
+                                    ).date()
+                            except ValueError:
+                                print("Некоректна дата!")
+                                continue
+
+                            # Перевіряємо, чи є список подій
+                            if "events" not in current_user:
+                                current_user["events"] = []
+
+                            # Створюємо подію
+                            event = {
+                                "name": name_event,
+                                "description": description_event,
+                                "date": data_event.isoformat()
+                            }
+
+                            # Додаємо подію конкретному користувачу
+                            current_user["events"].append(event)
+
+                            # Зберігаємо зміни у JSON
+                            
+                            print("Подію успішно створено!")
+
+
+
+
+
+
+
+
+
+
 
         #Звички
         case 2:
