@@ -330,7 +330,7 @@ def run_app():
                 print("1. Розклад на день/тиждень/місяць/рік")
                 print("2. Найближчі дедлайни")
                 print("3. Додати завдання/подію")
-                print("4. Видалити подію")
+                print("4. Видалити подію/завдання")
                 print("5. Автоскладання розкладу на тиждень")
                 print("0. Назад")
 
@@ -347,6 +347,37 @@ def run_app():
                     continue
 
                 match number_menu1:
+                    case 1:
+                        print()
+                        print("="*30)
+                        
+                        print("1. Розклад на день")
+                        print("2. Розклад на тиждень")
+                        print("3. Розклад на місяць")
+                        print("4. Розклад на рік")
+
+                        number_schedule = int(input("Введіть номер сиписку: "))
+
+                        match number_schedule:
+                            case 1:
+                                print()
+                                print("="*10,"Розклад на день","="*10)
+
+
+                            case 2:
+                                print()
+                                print("="*10,"Розклад на тиждень","="*10)
+
+                            case 3:
+                                print()
+                                print("="*10,"Розклад на місяць","="*10)
+
+                            case 4:
+                                print()
+                                print("="*10,"Розклад на рік","="*10)
+                                
+
+                                
                     case 3:
                         print(
                             "\n",
@@ -397,6 +428,8 @@ def run_app():
                                     current_user["events"] = []
 
                                 current_user["events"].append(event)
+                                events = current_user.get("events", [])
+
 
                                 save_users(users)
 
@@ -406,9 +439,95 @@ def run_app():
 
                             # Створення завдання
                             case 2:
-                                print("\n", "=" * 10, "СТВОРЕННЯ ПОДІЇ", "=" * 10)
-                                
+                                print("\n", "=" * 10, "СТВОРЕННЯ ЗАВДАННЯ", "=" * 10)
+
+                                name_task = input("Назва: ")
+                                description_task = input("Опис: ")
+                                date_task = input("Введіть дату (ДД.ММ.РРРР): ")
+
+                                try:
+                                    date_task = datetime.strptime(
+                                        date_task, "%d.%m.%Y"
+                                    ).date()
+                                except ValueError:
+                                    print("Некоректна дата")
+                                    continue
+
+                                task = {
+                                    "name": name_task,
+                                    "description": description_task,
+                                    "date": date_task
+                                }
+
+                                if "tasks" not in current_user:
+                                    current_user["tasks"] = []
+
+                                current_user["tasks"].append(task)
+                                tasks = current_user.get("tasks", [])
+
+                                save_users(users)
+
+                                print ("Завдання успішно створено!")
+
+
                                 pass
+
+                    case 4:
+                        print("="*10,"ВИДАЛЕННЯ ПОДІЇ/ЗАВДАННЯ","="*10)
+
+                        event_or_task = int(input("1 - видалити подію/2 - видалити завдання: "))
+
+                        #-----------------------видалення події--------------------
+                        if event_or_task == 1:
+                            print ("ПОДІЇ")
+
+                            for number, event in enumerate(events, start=1):
+                                print(f"{number}. {event['name']} | {event['date']}")
+
+                            number_event = input("Введіть номер події: ")
+
+                            if number_event.isdigit():
+                                number_event = int(number_event)
+
+                                if 1 <= number_event <= len(events):
+                                    selected_event = events[number_event - 1]
+                                    deleted_event = events.pop(number_event - 1)
+                                    save_users(users)
+                                    print(f"Подію «{deleted_event['name']}» успішно видалено!")
+
+                                else:
+                                    print("Події з таким номером не існує")
+
+                            else:
+                                print("Введіть ціле число!")
+
+                        #----------------------видалення завдання-------------------
+                        elif event_or_task == 2:
+                            print ("ЗАВДАННЯ")
+
+                            for number, task in enumerate(tasks, start=1):
+                                print(f"{number}. {task['name']} | {task['date']}")
+
+                            number_task = input("Введіть номер завдання: ")
+
+                            if number_task.isdigit():
+                                number_task = int(number_task)
+
+                                if 1 <= number_task <= len(tasks):
+                                    selected_task = tasks[number_task - 1]
+                                    deleted_task = tasks.pop(number_task - 1)
+                                    save_users(users)
+                                    print(f"Подію «{deleted_task['name']}» успішно видалено!")
+
+                                else:
+                                    print("Події з таким номером не існує")
+
+                            else:
+                                print("Введіть ціле число!")
+                        else:
+                            print ("Некоректно введено значення!")
+                            continue
+                        pass
 
                     case 0:
                         continue
